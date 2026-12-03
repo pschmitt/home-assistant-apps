@@ -1,3 +1,6 @@
+  # 1.106.3
+  - Update tailscale to 1.106.3
+
   # 1.104.6
   - Update tailscale to 1.104.6
 
