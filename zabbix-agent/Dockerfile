@@ -12,7 +12,7 @@ ENV LANG=C.UTF-8
 
 # Zabbix package from Alpine edge ("~" matches any -rN revision)
 # renovate: datasource=repology depName=alpine_edge/zabbix versioning=loose
-ARG ZABBIX_VERSION=7.4
+ARG ZABBIX_VERSION=8.0.0
 
 # Install requirements for add-on
 RUN apk add --no-cache jq "zabbix-agent=~${ZABBIX_VERSION}"

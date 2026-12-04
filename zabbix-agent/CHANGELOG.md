@@ -1,3 +1,9 @@
+# [1.7.3] - 2026-12-04
+
+## Changed
+
+- Update zabbix to v8
+
 # [1.7.1] - 2025-12-29
 
 ## Changed

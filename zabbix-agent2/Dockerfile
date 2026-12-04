@@ -1,6 +1,6 @@
 ARG BUILD_ARCH
 ARG BUILD_VERSION
-ARG BUILD_BASE_IMAGE=zabbix/zabbix-agent2:alpine-7.4.16@sha256:0719e7814cdb14f0b5a0ad8f77938935004298ffeceb669716385d3af423c733
+ARG BUILD_BASE_IMAGE=zabbix/zabbix-agent2:alpine-8.0.0@sha256:e345c79a87641601704a1683df3d4b463dd2686aee2c72e8efe18e5b130ceb00
 
 FROM ${BUILD_BASE_IMAGE} AS builder
 
@@ -15,7 +15,7 @@ ENV LANG=C.UTF-8
 
 # Zabbix package from Alpine edge ("~" matches any -rN revision)
 # renovate: datasource=repology depName=alpine_edge/zabbix versioning=loose
-ARG ZABBIX_VERSION=7.4
+ARG ZABBIX_VERSION=8.0.0
 
 # Install requirements for add-on
 RUN apk add --no-cache jq "zabbix-agent2=~${ZABBIX_VERSION}" zabbix-agent2-plugin-alpine && \
