@@ -1,4 +1,4 @@
-FROM osixia/keepalived
+FROM osixia/keepalived:2.4.3@sha256:4bf02d569ed240e6da272242b368ce5a25cf0f7d92114536367ee2c963c318a2
 
 ARG BUILD_ARCH
 ARG BUILD_VERSION

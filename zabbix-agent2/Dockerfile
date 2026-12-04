@@ -1,10 +1,10 @@
 ARG BUILD_ARCH
 ARG BUILD_VERSION
-ARG BUILD_BASE_IMAGE=zabbix/zabbix-agent2:alpine-7.4-latest
+ARG BUILD_BASE_IMAGE=zabbix/zabbix-agent2:alpine-7.4.16@sha256:0719e7814cdb14f0b5a0ad8f77938935004298ffeceb669716385d3af423c733
 
 FROM ${BUILD_BASE_IMAGE} AS builder
 
-FROM alpine:edge
+FROM alpine:edge@sha256:2dea97a48e36f00d50cb2bb9dda99384da355affd1e2041e85dcf20321d9cc83
 
 LABEL org.opencontainers.image.authors="Philipp Schmitt <philipp@schmitt.co>, Lukas Magauer <lukas@magauer.eu>" \
       org.opencontainers.image.url="https://github.com/pschmitt/home-assistant-apps/tree/main/zabbix-agent2" \
@@ -13,8 +13,12 @@ LABEL org.opencontainers.image.authors="Philipp Schmitt <philipp@schmitt.co>, Lu
 
 ENV LANG=C.UTF-8
 
+# Zabbix package from Alpine edge ("~" matches any -rN revision)
+# renovate: datasource=repology depName=alpine_edge/zabbix versioning=loose
+ARG ZABBIX_VERSION=7.4
+
 # Install requirements for add-on
-RUN apk add --no-cache jq "zabbix-agent2=~7.4" zabbix-agent2-plugin-alpine && \
+RUN apk add --no-cache jq "zabbix-agent2=~${ZABBIX_VERSION}" zabbix-agent2-plugin-alpine && \
     addgroup -g 102 docker && \
     addgroup zabbix docker && \
     mkdir -p /etc/zabbix/zabbix_agent2.d/plugins.d

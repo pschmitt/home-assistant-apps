@@ -1,12 +1,52 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended"
+    "config:recommended",
+    "docker:pinDigests"
+  ],
+  "ignorePaths": [
+    "pilight/**"
   ],
   "gitIgnoredAuthors": [
     "41898282+github-actions[bot]@users.noreply.github.com"
   ],
   "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Dockerfile ARGs annotated with a '# renovate:' comment",
+      "managerFilePatterns": [
+        "/(^|/)Dockerfile$/"
+      ],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( versioning=(?<versioning>\\S+))?\\s*\\nARG \\w+=(?<currentValue>\\S+)"
+      ],
+      "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver-coerced{{/if}}"
+    },
+    {
+      "customType": "regex",
+      "description": "AIS-catcher release tag and commit",
+      "managerFilePatterns": [
+        "/^ais-catcher/Dockerfile$/"
+      ],
+      "matchStrings": [
+        "ARG AIS_CATCHER_VERSION=(?<currentValue>\\S+)\\nARG AIS_CATCHER_COMMIT=(?<currentDigest>[0-9a-f]{40})"
+      ],
+      "depNameTemplate": "jvde-github/AIS-catcher",
+      "datasourceTemplate": "github-tags",
+      "versioningTemplate": "loose"
+    },
+    {
+      "customType": "regex",
+      "description": "flicd release (build.json)",
+      "managerFilePatterns": [
+        "/^flicd/build\\.json$/"
+      ],
+      "matchStrings": [
+        "\"FLICD_VERSION\":\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "50ButtonsEach/fliclib-linux-hci",
+      "datasourceTemplate": "github-tags"
+    },
     {
       "customType": "regex",
       "description": "Tailscale app version (config.json) and build arg (build.json)",
@@ -32,6 +72,30 @@
       "allowedVersions": "/^\\d+\\.\\d*[02468]\\.\\d+$/",
       "minimumReleaseAge": "1 day",
       "labels": ["dependencies", "tailscale"]
+    },
+    {
+      "description": "Zabbix agent images are tagged alpine-X.Y.Z",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["zabbix/zabbix-agent2"],
+      "versioning": "regex:^alpine-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
+      "description": "Track the Alpine Zabbix package without its -rN revision (the Dockerfile matches any revision with apk '~')",
+      "matchDatasources": ["repology"],
+      "matchPackageNames": ["alpine_edge/zabbix"],
+      "extractVersion": "^(?<version>\\d+\\.\\d+\\.\\d+)"
+    },
+    {
+      "description": "Bump both Zabbix apps (package and plugin image) together",
+      "matchPackageNames": ["alpine_edge/zabbix", "zabbix/zabbix-agent2"],
+      "groupName": "zabbix"
+    },
+    {
+      "description": "Batch base image digest refreshes into one weekly PR (alpine:edge moves almost daily)",
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["digest", "pinDigest"],
+      "groupName": "base image digests",
+      "schedule": ["* 0-5 * * 1"]
     }
   ]
 }

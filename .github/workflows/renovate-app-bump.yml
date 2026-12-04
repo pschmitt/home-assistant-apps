@@ -1,0 +1,46 @@
+# Release the apps a Renovate PR touches: bump their version, add a CHANGELOG
+# entry and refresh derived pins (see .github/scripts/renovate-app-bump.sh).
+# Renovate ignores this commit (gitIgnoredAuthors in renovate.json) and keeps
+# rebasing its branch; the bump is applied again after every rebase.
+name: Renovate app bump
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: renovate-app-bump-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  bump:
+    if: >-
+      startsWith(github.head_ref, 'renovate/') &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          fetch-depth: 0
+
+      - name: Bump app versions
+        env:
+          BASE_REF: origin/${{ github.event.pull_request.base.ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: ./.github/scripts/renovate-app-bump.sh "$BASE_REF" "$PR_TITLE"
+
+      - name: Commit and push
+        run: |
+          if git diff --quiet
+          then
+            echo "Nothing to bump"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --all --message 'Bump app versions'
+          git push
