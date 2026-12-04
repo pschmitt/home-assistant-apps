@@ -1,5 +1,10 @@
 # flicd
 
+> [!WARNING]
+> **Deprecated.** Upstream fliclib-linux-hci has not changed since 2023 and the
+> image is based on Debian bullseye, which is end of life. The app still builds
+> but gets no further updates.
+
 React to Flic button presses on the Raspberry Pi.
 
 ## Installation

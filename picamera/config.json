@@ -5,6 +5,7 @@
     "aarch64"
   ],
   "version": "1.4.1",
+  "stage": "deprecated",
   "slug": "picamera",
   "description": "Expose your raspicam",
   "startup": "application",

@@ -6,6 +6,7 @@
     "amd64"
   ],
   "version": "2.0.4",
+  "stage": "deprecated",
   "slug": "flicd",
   "description": "React to flic button presses",
   "startup": "services",

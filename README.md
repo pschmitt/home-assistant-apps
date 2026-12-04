@@ -30,6 +30,10 @@ avahi-reflector to bridge mDNS.
 
 ## [<picture><source media="(prefers-color-scheme: dark)" srcset="https://brands.home-assistant.io/flic/dark_icon.png"><img src="https://brands.home-assistant.io/flic/icon.png" alt="" width="32" height="32" style="vertical-align: middle;"></picture>](flicd/) flicd
 
+**⚠️ DEPRECATED** Upstream [fliclib-linux-hci](https://github.com/50ButtonsEach/fliclib-linux-hci)
+has not changed since 2023 and the image is based on Debian bullseye, which is
+end of life. The app still builds but gets no further updates.
+
 React to Flic button presses on the Raspberry Pi. See the
 [flicd documentation](flicd/README.md) for installation, configuration, and
 usage instructions.
@@ -40,6 +44,11 @@ usage instructions.
 as a Home Assistant app.
 
 ## picamera
+
+**⚠️ DEPRECATED** It relies on the legacy `picamera` library, which does not
+work with the 64-bit camera stack of current Raspberry Pi and Home Assistant OS
+releases. Use a [go2rtc](https://github.com/AlexxIT/go2rtc) or
+[Frigate](https://frigate.video) camera setup instead.
 
 Expose your raspicam.
 

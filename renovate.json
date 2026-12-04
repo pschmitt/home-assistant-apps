@@ -6,6 +6,8 @@
   ],
   "prHourlyLimit": 0,
   "ignorePaths": [
+    "flicd/**",
+    "picamera/**",
     "pilight/**"
   ],
   "gitIgnoredAuthors": [
