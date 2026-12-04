@@ -3,7 +3,7 @@
 # AIS_CATCHER_SOURCE_SHA256 is refreshed by .github/scripts/renovate-app-bump.sh
 ARG AIS_CATCHER_VERSION=v0.71
 ARG AIS_CATCHER_COMMIT=a3cb3bf8f30b462dff58c9b874dd9d932b45406a
-ARG AIS_CATCHER_SOURCE_SHA256=597ec260638d55e51d4aea5aeccd8b4a8d9f514a1bdf637870363def645eba3c
+ARG AIS_CATCHER_SOURCE_SHA256=64874260bb10e8525568f6fa16bfb6281733237f9fa5af0f91e0e52480f4058d
 
 FROM docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS build
 
@@ -22,7 +22,6 @@ RUN apt-get update \
     libusb-1.0-0-dev \
     librtlsdr-dev \
     make \
-    patch \
     pkg-config \
     zlib1g-dev \
   && rm -rf /var/lib/apt/lists/*
@@ -37,11 +36,6 @@ RUN curl --fail --silent --show-error --location \
   && sha256sum --check --strict /tmp/ais-catcher.sha256 \
   && tar --extract --gzip --file /tmp/ais-catcher.tar.gz --strip-components=1 \
   && rm /tmp/ais-catcher.sha256 /tmp/ais-catcher.tar.gz
-
-COPY patches/redact-uuid-from-network-logs.patch /tmp/redact-uuid-from-network-logs.patch
-
-RUN patch --strip=1 < /tmp/redact-uuid-from-network-logs.patch \
-  && rm /tmp/redact-uuid-from-network-logs.patch
 
 RUN cmake -S . -B build \
     -DCMAKE_BUILD_TYPE=Release \
@@ -67,7 +61,7 @@ RUN cmake -S . -B build \
 
 FROM ghcr.io/home-assistant/base-debian:bookworm@sha256:50b61b60c3b2bb5ac553ec531e7bc0414b5cfd68938cb24bf9b1d0eb9b83efbb
 
-ARG BUILD_VERSION=0.1.18
+ARG BUILD_VERSION=0.1.19
 ARG BUILD_ARCH
 
 LABEL \

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.19
+
+- Update AIS-catcher to v0.71: new default decoding engine (v2, more
+  messages from weak signals, less CPU), read API, webhooks and track
+  replay in the web viewer
+- Drop the local uuid redaction patch; AIS-catcher no longer logs the
+  sharing uuid itself
+
 ## 0.1.18
 
 - Allow MQTT output to target a custom broker instead of the Home
