@@ -26,7 +26,7 @@ RUN apk add --no-cache jq "zabbix-agent2=~${ZABBIX_VERSION}" zabbix-agent2-plugi
 # Copy zabbix-agent2 plugins
 COPY --from=builder ["/usr/sbin/zabbix-agent2-plugin", "/usr/sbin/zabbix-agent2-plugin"]
 # Enable the plugins and loading config files from /etc/zabbix/zabbix_agent2.d
-RUN printf '\nPlugins.PostgreSQL.System.Path=/usr/sbin/zabbix-agent2-plugin/mongodb\nPlugins.PostgreSQL.System.Path=/usr/sbin/zabbix-agent2-plugin/postgresql\nInclude=/etc/zabbix/zabbix_agent2.d/*.conf\n' >> /etc/zabbix/zabbix_agent2.conf
+RUN printf '\nPlugins.MongoDB.System.Path=/usr/sbin/zabbix-agent2-plugin/mongodb\nPlugins.PostgreSQL.System.Path=/usr/sbin/zabbix-agent2-plugin/postgresql\nInclude=/etc/zabbix/zabbix_agent2.d/*.conf\n' >> /etc/zabbix/zabbix_agent2.conf
 
 # Copy data for add-on
 COPY run.sh /

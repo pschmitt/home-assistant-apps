@@ -11,17 +11,19 @@
     "pilight/**"
   ],
   "gitIgnoredAuthors": [
-    "41898282+github-actions[bot]@users.noreply.github.com"
+    "41898282+github-actions[bot]@users.noreply.github.com",
+    "353239591+pschmitt-ci[bot]@users.noreply.github.com"
   ],
   "customManagers": [
     {
       "customType": "regex",
-      "description": "Dockerfile ARGs annotated with a '# renovate:' comment",
+      "description": "Dockerfile ARGs and workflow env vars annotated with a '# renovate:' comment",
       "managerFilePatterns": [
-        "/(^|/)Dockerfile$/"
+        "/(^|/)Dockerfile$/",
+        "/^\\.github/workflows/[^/]+\\.ya?ml$/"
       ],
       "matchStrings": [
-        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( versioning=(?<versioning>\\S+))?\\s*\\nARG \\w+=(?<currentValue>\\S+)"
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( versioning=(?<versioning>\\S+))?\\s*\\n\\s*(ARG \\w+=|[A-Z_]+:\\s*)(?<currentValue>[^\\s\"]+)"
       ],
       "versioningTemplate": "{{#if versioning}}{{{versioning}}}{{else}}semver-coerced{{/if}}"
     },
@@ -68,6 +70,17 @@
     }
   ],
   "packageRules": [
+    {
+      "description": "Automerge low-risk updates once CI passes; minor and major app updates stay manual",
+      "matchUpdateTypes": ["patch", "digest", "pinDigest"],
+      "automerge": true
+    },
+    {
+      "description": "Automerge GitHub Actions minor updates too",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": true
+    },
     {
       "description": "Stable Tailscale releases only (even minor); wait a day so the static binaries are on pkgs.tailscale.com",
       "matchDatasources": ["github-releases"],

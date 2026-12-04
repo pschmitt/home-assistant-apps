@@ -81,12 +81,12 @@ jobs:
           image-tags: |
             ${{ needs.init.outputs.version }}
             latest
-          push: "${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && 'true' || 'false' }}"
+          push: "${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && 'true' || 'false' }}"
           version: ${{ needs.init.outputs.version }}
 
   manifest:
     name: Publish multi-arch manifest
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: [init, build]
     runs-on: ubuntu-latest
     permissions:

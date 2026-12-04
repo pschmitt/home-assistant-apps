@@ -1,3 +1,9 @@
+# [1.8.5] - 2026-12-04
+
+## Changed
+
+- Configure the MongoDB plugin path (it was set as a second PostgreSQL path, so the MongoDB plugin was not loaded)
+
 # [1.8.4] - 2026-12-04
 
 ## Changed

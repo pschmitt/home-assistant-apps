@@ -2,6 +2,10 @@
 # entry and refresh derived pins (see .github/scripts/renovate-app-bump.sh).
 # Renovate ignores this commit (gitIgnoredAuthors in renovate.json) and keeps
 # rebasing its branch; the bump is applied again after every rebase.
+#
+# With the CI_APP_ID / CI_APP_PRIVATE_KEY secrets set, the commit is made with
+# the pschmitt-ci GitHub App, so its checks run without a manual approval (a
+# GITHUB_TOKEN commit counts as a first-time contributor's and waits for one).
 name: Renovate app bump
 
 on:
@@ -21,7 +25,16 @@ jobs:
       startsWith(github.head_ref, 'renovate/') &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    env:
+      HAS_APP_TOKEN: ${{ secrets.CI_APP_ID != '' }}
     steps:
+      - id: app-token
+        if: env.HAS_APP_TOKEN == 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.CI_APP_ID }}
+          private-key: ${{ secrets.CI_APP_PRIVATE_KEY }}
+
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.ref }}
@@ -37,7 +50,7 @@ jobs:
       # branch protection of main requires (a plain git push is unsigned).
       - name: Commit
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token || github.token }}
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
           set -euo pipefail

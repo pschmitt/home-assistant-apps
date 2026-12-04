@@ -6,27 +6,26 @@ on:
   workflow_dispatch:
 
 jobs:
+  apps:
+    uses: ./.github/workflows/apps.yml
+
   hadolint:
     name: Hadolint ${{ matrix.app }}
+    needs: [apps]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - app: avahi-reflector
-          - app: flicd
-          - app: keepalived
-          - app: picamera
-          - app: tailscale
-          - app: zabbix-agent
-          - app: zabbix-agent2
-          - app: ais-catcher
+        include: ${{ fromJSON(needs.apps.outputs.matrix) }}
+    env:
+      # renovate: datasource=github-releases depName=hadolint/hadolint
+      HADOLINT_VERSION: v2.15.1
     steps:
       - uses: actions/checkout@v7
       - name: Install hadolint
         run: |
-          curl -sSLo /usr/local/bin/hadolint \
-            https://github.com/hadolint/hadolint/releases/latest/download/hadolint-Linux-x86_64
+          curl -fsSLo /usr/local/bin/hadolint \
+            "https://github.com/hadolint/hadolint/releases/download/${HADOLINT_VERSION}/hadolint-Linux-x86_64"
           chmod +x /usr/local/bin/hadolint
       - name: Lint
         run: hadolint --config "$GITHUB_WORKSPACE/.hadolint.yaml" "${{ matrix.app }}/Dockerfile"

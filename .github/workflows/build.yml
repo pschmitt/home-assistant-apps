@@ -4,6 +4,8 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  # Nightly build-only check that every app still builds; it never publishes
+  # (build-app.yml), so a released version's image does not change under users.
   schedule:
     - cron: '20 3 * * *'
 
@@ -13,27 +15,15 @@ permissions:
   packages: write
 
 jobs:
+  apps:
+    uses: ./.github/workflows/apps.yml
+
   build:
+    needs: [apps]
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - app: avahi-reflector
-            architectures: '["aarch64", "amd64"]'
-          - app: flicd
-            architectures: '["aarch64", "amd64"]'
-          - app: keepalived
-            architectures: '["aarch64", "amd64"]'
-          - app: picamera
-            architectures: '["aarch64"]'
-          - app: tailscale
-            architectures: '["aarch64", "amd64"]'
-          - app: zabbix-agent
-            architectures: '["aarch64", "amd64"]'
-          - app: zabbix-agent2
-            architectures: '["aarch64", "amd64"]'
-          - app: ais-catcher
-            architectures: '["aarch64", "amd64"]'
+        include: ${{ fromJSON(needs.apps.outputs.matrix) }}
     uses: ./.github/workflows/build-app.yml
     with:
       app: ${{ matrix.app }}

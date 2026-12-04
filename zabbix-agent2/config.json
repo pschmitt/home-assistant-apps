@@ -1,6 +1,6 @@
 {
   "name": "Zabbix Agent 2",
-  "version": "1.8.4",
+  "version": "1.8.5",
   "slug": "zabbix-agent2",
   "description": "Zabbix Network Monitoring Agent 2",
   "url": "https://github.com/pschmitt/home-assistant-apps/tree/main/zabbix-agent2",

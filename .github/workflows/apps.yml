@@ -1,0 +1,54 @@
+# List the apps CI builds and lints: every directory with a Dockerfile and a
+# config.json or config.yaml, minus the ones in SKIP. Architectures come from
+# the app's own config, limited to the ones the builder supports here.
+name: Apps
+
+on:
+  workflow_call:
+    outputs:
+      matrix:
+        description: JSON matrix include list of {app, architectures}
+        value: ${{ jobs.apps.outputs.matrix }}
+
+permissions:
+  contents: read
+
+jobs:
+  apps:
+    name: List apps
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: List apps
+        id: list
+        env:
+          # pilight is deprecated and has not been built in CI for a long time
+          SKIP: pilight
+        run: |
+          set -euo pipefail
+          entries=()
+          for dockerfile in */Dockerfile
+          do
+            app="${dockerfile%/Dockerfile}"
+            if [[ " ${SKIP} " == *" ${app} "* ]]
+            then
+              continue
+            fi
+            if [[ -f "${app}/config.json" ]]
+            then
+              arch="$(jq -c '.arch' "${app}/config.json")"
+            elif [[ -f "${app}/config.yaml" ]]
+            then
+              arch="$(ruby -ryaml -rjson -e 'puts YAML.safe_load(File.read(ARGV[0])).fetch("arch").to_json' "${app}/config.yaml")"
+            else
+              continue
+            fi
+            entries+=("$(jq -cn --arg app "$app" --argjson arch "$arch" \
+              '{app: $app, architectures: ([$arch[] | select(. == "aarch64" or . == "amd64")] | tojson)}')")
+          done
+          matrix="$(printf '%s\n' "${entries[@]}" | jq -cs .)"
+          echo "$matrix" | jq .
+          echo "matrix=${matrix}" >> "$GITHUB_OUTPUT"
