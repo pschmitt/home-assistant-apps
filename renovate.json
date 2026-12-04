@@ -2,5 +2,36 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended"
+  ],
+  "gitIgnoredAuthors": [
+    "41898282+github-actions[bot]@users.noreply.github.com"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Tailscale app version (config.json) and build arg (build.json)",
+      "managerFilePatterns": [
+        "/^tailscale/config\\.json$/",
+        "/^tailscale/build\\.json$/"
+      ],
+      "matchStrings": [
+        "\"version\":\\s*\"(?<currentValue>[^\"]+)\"",
+        "\"TAILSCALE_VERSION\":\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "tailscale",
+      "packageNameTemplate": "tailscale/tailscale",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Stable Tailscale releases only (even minor); wait a day so the static binaries are on pkgs.tailscale.com",
+      "matchDatasources": ["github-releases"],
+      "matchPackageNames": ["tailscale/tailscale"],
+      "allowedVersions": "/^\\d+\\.\\d*[02468]\\.\\d+$/",
+      "minimumReleaseAge": "1 day",
+      "labels": ["dependencies", "tailscale"]
+    }
   ]
 }
