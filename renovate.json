@@ -4,6 +4,7 @@
     "config:recommended",
     "docker:pinDigests"
   ],
+  "prHourlyLimit": 0,
   "ignorePaths": [
     "pilight/**"
   ],
