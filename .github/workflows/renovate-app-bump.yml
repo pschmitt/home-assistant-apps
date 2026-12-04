@@ -33,14 +33,39 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: ./.github/scripts/renovate-app-bump.sh "$BASE_REF" "$PR_TITLE"
 
-      - name: Commit and push
+      # Commit through the GraphQL API: GitHub signs the commit, which the
+      # branch protection of main requires (a plain git push is unsigned).
+      - name: Commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
-          if git diff --quiet
+          set -euo pipefail
+          mapfile -t files < <(git diff --name-only)
+          if [[ "${#files[@]}" -eq 0 ]]
           then
             echo "Nothing to bump"
             exit 0
           fi
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit --all --message 'Bump app versions'
-          git push
+          additions="$(
+            for f in "${files[@]}"
+            do
+              jq -n --arg path "$f" --rawfile contents <(base64 -w0 "$f") \
+                '{path: $path, contents: $contents}'
+            done | jq -s .
+          )"
+          jq -n \
+            --arg repo "$GITHUB_REPOSITORY" \
+            --arg branch "$HEAD_REF" \
+            --arg oid "$(git rev-parse HEAD)" \
+            --argjson additions "$additions" \
+            '{
+              query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+              variables: {input: {
+                branch: {repositoryNameWithOwner: $repo, branchName: $branch},
+                expectedHeadOid: $oid,
+                message: {headline: "Bump app versions"},
+                fileChanges: {additions: $additions}
+              }}
+            }' |
+            gh api graphql --input -
