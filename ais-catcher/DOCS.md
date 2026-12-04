@@ -204,7 +204,8 @@ share generated configuration files.
 
 ## Upstream and Home Assistant compatibility
 
-This app currently builds AIS-catcher [v0.70](https://github.com/jvde-github/AIS-catcher/releases/tag/v0.70)
+This app builds the AIS-catcher release pinned by `AIS_CATCHER_VERSION` in the
+Dockerfile (Renovate keeps it current, see the [releases](https://github.com/jvde-github/AIS-catcher/releases))
 from a pinned commit and source archive checksum. The generator uses the
 upstream version-1 JSON configuration format: `receiver` selects `rtlsdr`,
 `udp` and `tcp` carry NMEA outputs, `server` enables the viewer, and `sharing`

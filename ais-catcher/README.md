@@ -21,7 +21,8 @@ configuration, which is unaffected either way.
 See [DOCS.md](DOCS.md) for installation, configuration, troubleshooting, and
 the hardware validation checklist.
 
-The published image builds AIS-catcher v0.70 from its upstream source commit.
+The published image builds the AIS-catcher release pinned in the Dockerfile
+(`AIS_CATCHER_VERSION`, kept current by Renovate) from its upstream source commit.
 Only the RTL-SDR driver and built-in web viewer are enabled in the image. UDP
 and TCP outputs, MQTT, AISHub, and the optional aiscatcher.org community feed
 all use AIS-catcher's native output mechanisms. MQTT output uses Home
