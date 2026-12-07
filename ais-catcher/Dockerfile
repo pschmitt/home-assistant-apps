@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
 # AIS_CATCHER_SOURCE_SHA256 is refreshed by .github/scripts/renovate-app-bump.sh
 ARG AIS_CATCHER_VERSION=v0.71
