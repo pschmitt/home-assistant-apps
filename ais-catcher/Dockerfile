@@ -1,4 +1,4 @@
-# syntax=docker/dockerfile:1
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
 
 # AIS_CATCHER_SOURCE_SHA256 is refreshed by .github/scripts/renovate-app-bump.sh
 ARG AIS_CATCHER_VERSION=v0.71
@@ -61,7 +61,7 @@ RUN cmake -S . -B build \
 
 FROM ghcr.io/home-assistant/base-debian:bookworm@sha256:50b61b60c3b2bb5ac553ec531e7bc0414b5cfd68938cb24bf9b1d0eb9b83efbb
 
-ARG BUILD_VERSION=0.1.19
+ARG BUILD_VERSION=0.1.20
 ARG BUILD_ARCH
 
 LABEL \
