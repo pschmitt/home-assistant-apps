@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.20
+
+- Pin docker/dockerfile docker tag to 572cebb
+
 ## 0.1.19
 
 - Update AIS-catcher to v0.71: new default decoding engine (v2, more

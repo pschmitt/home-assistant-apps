@@ -61,7 +61,7 @@ RUN cmake -S . -B build \
 
 FROM ghcr.io/home-assistant/base-debian:bookworm@sha256:50b61b60c3b2bb5ac553ec531e7bc0414b5cfd68938cb24bf9b1d0eb9b83efbb
 
-ARG BUILD_VERSION=0.1.19
+ARG BUILD_VERSION=0.1.20
 ARG BUILD_ARCH
 
 LABEL \
