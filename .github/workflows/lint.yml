@@ -19,7 +19,7 @@ jobs:
         include: ${{ fromJSON(needs.apps.outputs.matrix) }}
     env:
       # renovate: datasource=github-releases depName=hadolint/hadolint
-      HADOLINT_VERSION: v2.15.1
+      HADOLINT_VERSION: v2.16.1
     steps:
       - uses: actions/checkout@v7
       - name: Install hadolint
