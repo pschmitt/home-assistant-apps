@@ -1,3 +1,6 @@
+  # 1.106.5
+  - Update dependency tailscale to v1.106.5
+
   # 1.106.4
   - Update dependency tailscale to v1.106.4
 
