@@ -1,6 +1,6 @@
 # Browser Daemon Home Assistant App
 
-Run a [browser-daemon](https://github.com/pschmitt/browser-daemon) node directly on Home Assistant — either as a full headful Chromium node, a lightweight SOCKS5/HTTP proxy exit node in your mesh, or both.
+Run a [browser-daemon](https://github.com/pschmitt/browser-daemon) node directly on Home Assistant — either as a full headful Chromium & Firefox node, a lightweight SOCKS5/HTTP proxy exit node in your mesh, or both.
 
 ## Common setups
 
@@ -8,8 +8,8 @@ Run a [browser-daemon](https://github.com/pschmitt/browser-daemon) node directly
 
 Leave the default options as-is and start the app:
 
-- Open the **Web UI** (port `3001`) to view the dashboard, launch Chromium sessions, and take over tabs.
-- Connect Playwright / CDP clients to `ws://<home-assistant-host>:3001/chromium`.
+- Open the **Web UI** (port `3001`) to view the dashboard, launch Chromium or Firefox sessions, and take over tabs.
+- Connect Playwright / CDP clients to `ws://<home-assistant-host>:3001/chromium` or Firefox WebDriver BiDi clients to `ws://<home-assistant-host>:3001/firefox`.
 - Persistent profiles and recordings are stored in `/data/profiles` and `/data/recordings`.
 
 ### 2. Residential / LAN SOCKS5 egress node for a mesh
