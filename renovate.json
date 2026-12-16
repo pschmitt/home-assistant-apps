@@ -68,6 +68,20 @@
       "packageNameTemplate": "tailscale/tailscale",
       "datasourceTemplate": "github-releases",
       "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Browser Daemon app version (config.yaml) tracked from upstream releases",
+      "managerFilePatterns": [
+        "/^browser-daemon/config\\.yaml$/"
+      ],
+      "matchStrings": [
+        "version:\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "browser-daemon",
+      "packageNameTemplate": "pschmitt/browser-daemon",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
     }
   ],
   "packageRules": [

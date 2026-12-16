@@ -1,0 +1,139 @@
+configuration:
+  node_name:
+    name: Node name
+    description: Display name for this node in the dashboard and mesh (defaults to container hostname).
+  node_groups:
+    name: Node groups
+    description: Locked node labels advertised for profile placement (e.g. home, residential).
+  public_url:
+    name: Public URL
+    description: Base URL peers and browsers use to reach this node (e.g. https://browser-ha.example.org).
+  share_url:
+    name: Share URL
+    description: Optional base URL for public share links (defaults to public_url).
+  allowed_hosts:
+    name: Allowed hosts
+    description: Extra Host header values (host or host:port) accepted in addition to auto-discovered Home Assistant names and public_url.
+  cluster_secret:
+    name: Cluster secret
+    description: Shared secret for mesh peering, API authentication, and derived proxy credentials.
+  peers:
+    name: Mesh peers
+    description: Base URLs of other browser-daemon nodes in the mesh.
+  browser:
+    name: Browser & sessions
+    description: Chromium session settings. Set max_sessions to 0 to run as a lightweight proxy-only node.
+    fields:
+      max_sessions:
+        name: Max sessions
+        description: Maximum concurrent browser sessions (0 disables local browser sessions for proxy-only mode).
+      default_width:
+        name: Default viewport width
+        description: Default browser window width in pixels.
+      default_height:
+        name: Default viewport height
+        description: Default browser window height in pixels.
+      idle_timeout_minutes:
+        name: Idle timeout (minutes)
+        description: Stop sessions with no activity after this many minutes (0 = never).
+      max_session_memory_mb:
+        name: Max session memory (MB)
+        description: Optional V8 heap limit per Chromium process in MB (0 = unlimited).
+      display_mode:
+        name: Display mode
+        description: One Xvfb per session (required for x264 video) or one shared Xvfb display.
+      video_encoder:
+        name: Live view video encoder
+        description: Optional H.264 live view stream using x264 (requires per-session display mode).
+      adblock_default:
+        name: Adblock default
+        description: Enable ad blocking by default for new sessions when an adblock extension is available.
+      human_input_default:
+        name: Human-like input default
+        description: Reshape /chromium automation input to look human unless opted out.
+  recordings:
+    name: Session recordings
+    description: Recording storage and retention limits under /data/recordings.
+    fields:
+      enabled:
+        name: Record sessions
+        description: Record new browser sessions by default.
+      max_storage_mb:
+        name: Max storage (MB)
+        description: Maximum total disk space for recordings in MB.
+      max_age_hours:
+        name: Max age (hours)
+        description: Maximum age of recordings in hours before cleanup.
+      max_count:
+        name: Max count
+        description: Maximum number of recordings to keep.
+  socks_proxy:
+    name: SOCKS5 egress proxy
+    description: Expose this node's network as a SOCKS5 proxy for the mesh and/or external clients. Map port 1080/tcp in the Network section to expose it on the host.
+    fields:
+      enabled:
+        name: Enable SOCKS5 egress
+        description: Start the SOCKS5 proxy listener. Requires cluster_secret, allow CIDRs, or username + password.
+      port:
+        name: Listen port
+        description: Container port to listen on (default 1080).
+      advertise:
+        name: Advertise host
+        description: Optional host peers should connect to when different from this node's peer URL host.
+      allow:
+        name: Allowed CIDRs
+        description: Networks or IPs allowed to connect (e.g. 10.0.0.0/8). Empty allows any authenticated client.
+      username:
+        name: Username
+        description: Optional extra RFC 1929 SOCKS5 username for non-mesh clients.
+      password:
+        name: Password
+        description: Optional extra RFC 1929 SOCKS5 password for non-mesh clients.
+  http_proxy:
+    name: HTTP/SOCKS5 browser proxy
+    description: Proxy listener that paired browser extensions (or HTTP/SOCKS5 clients) route traffic through. Map port 3128/tcp in the Network section to expose it on the host.
+    fields:
+      enabled:
+        name: Enable HTTP proxy
+        description: Start the HTTP/SOCKS5 proxy listener. Requires cluster_secret or password.
+      port:
+        name: Listen port
+        description: Container port to listen on (default 3128).
+      advertise:
+        name: Advertise host
+        description: Optional host paired browsers should connect to.
+      allow:
+        name: Allowed CIDRs
+        description: Networks or IPs allowed to connect (e.g. 10.0.0.0/8).
+      password:
+        name: Password
+        description: Optional proxy password (defaults to a password derived from cluster_secret).
+  upstream_proxies:
+    name: Upstream proxies
+    description: Upstream proxies (socks5://, socks4://, http://) that sessions and profiles can route through.
+  oidc:
+    name: OpenID Connect (OIDC)
+    description: Optional native OIDC sign-in for the dashboard and live view (requires cluster_secret).
+    fields:
+      enabled:
+        name: Enable OIDC
+        description: Require OIDC login for the dashboard and live view.
+      issuer_url:
+        name: Issuer URL
+        description: OIDC provider issuer URL.
+      client_id:
+        name: Client ID
+        description: OIDC client identifier.
+      client_secret:
+        name: Client secret
+        description: OIDC client secret.
+      allowed_groups:
+        name: Allowed groups
+        description: Restrict login to members of these groups (empty allows any authenticated user).
+  log_level:
+    name: Log level
+    description: Logging verbosity for browser-daemon.
+network:
+  3001/tcp: Browser Daemon API, CDP WebSocket, and Dashboard
+  1080/tcp: SOCKS5 egress proxy (optional)
+  3128/tcp: HTTP/SOCKS5 browser proxy (optional)

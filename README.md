@@ -28,6 +28,12 @@ SDR is installed.
 
 avahi-reflector to bridge mDNS.
 
+## [<img src="browser-daemon/icon.png" alt="" width="32" height="32" style="vertical-align: middle;">](browser-daemon/) Browser Daemon
+
+Run a [browser-daemon](https://github.com/pschmitt/browser-daemon) node on Home
+Assistant — as a headful Chromium browser node, a SOCKS5 egress / HTTP proxy
+exit node for your mesh, or both. Configured entirely through app options.
+
 ## [<picture><source media="(prefers-color-scheme: dark)" srcset="https://brands.home-assistant.io/flic/dark_icon.png"><img src="https://brands.home-assistant.io/flic/icon.png" alt="" width="32" height="32" style="vertical-align: middle;"></picture>](flicd/) flicd
 
 **⚠️ DEPRECATED** Upstream [fliclib-linux-hci](https://github.com/50ButtonsEach/fliclib-linux-hci)

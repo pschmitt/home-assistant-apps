@@ -1,0 +1,122 @@
+name: Browser Daemon
+version: "0.24.0"
+slug: browser-daemon
+description: Remote Chromium browser node, SOCKS5 egress, and HTTP proxy for a browser-daemon mesh
+url: https://github.com/pschmitt/browser-daemon
+image: ghcr.io/pschmitt/browser-daemon
+arch:
+  - amd64
+  - aarch64
+startup: services
+boot: auto
+init: false
+hassio_api: true
+webui: http://[HOST]:[PORT:3001]/
+panel_icon: mdi:web
+ports:
+  3001/tcp: 3001
+  1080/tcp: null
+  3128/tcp: null
+ports_description:
+  3001/tcp: Browser Daemon API, CDP WebSocket, and Dashboard
+  1080/tcp: SOCKS5 egress proxy (enable in socks_proxy)
+  3128/tcp: HTTP/SOCKS5 proxy for paired browser extensions (enable in http_proxy)
+
+options:
+  node_name: ""
+  node_groups: []
+  public_url: ""
+  share_url: ""
+  allowed_hosts: []
+  cluster_secret: ""
+  peers: []
+  browser:
+    max_sessions: 4
+    default_width: 1600
+    default_height: 1000
+    idle_timeout_minutes: 30
+    max_session_memory_mb: 0
+    display_mode: per-session
+    video_encoder: none
+    adblock_default: true
+    human_input_default: false
+  recordings:
+    enabled: true
+    max_storage_mb: 2048
+    max_age_hours: 168
+    max_count: 100
+  socks_proxy:
+    enabled: false
+    port: 1080
+    advertise: ""
+    allow: []
+    username: ""
+    password: ""
+  http_proxy:
+    enabled: false
+    port: 3128
+    advertise: ""
+    allow: []
+    password: ""
+  upstream_proxies: []
+  oidc:
+    enabled: false
+    issuer_url: ""
+    client_id: ""
+    client_secret: ""
+    allowed_groups: []
+  log_level: info
+
+schema:
+  node_name: str?
+  node_groups:
+    - str
+  public_url: str?
+  share_url: str?
+  allowed_hosts:
+    - str
+  cluster_secret: password?
+  peers:
+    - str
+  browser:
+    max_sessions: int(0,64)
+    default_width: int(320,3840)
+    default_height: int(240,2160)
+    idle_timeout_minutes: int(0,10080)
+    max_session_memory_mb: int(0,65536)
+    display_mode: list(per-session|shared)
+    video_encoder: list(none|x264)
+    adblock_default: bool
+    human_input_default: bool
+  recordings:
+    enabled: bool
+    max_storage_mb: int(0,1048576)
+    max_age_hours: int(0,87600)
+    max_count: int(0,10000)
+  socks_proxy:
+    enabled: bool
+    port: int(1,65535)
+    advertise: str?
+    allow:
+      - str
+    username: str?
+    password: password?
+  http_proxy:
+    enabled: bool
+    port: int(1,65535)
+    advertise: str?
+    allow:
+      - str
+    password: password?
+  upstream_proxies:
+    - id: str
+      name: str?
+      url: password
+  oidc:
+    enabled: bool
+    issuer_url: str?
+    client_id: str?
+    client_secret: password?
+    allowed_groups:
+      - str
+  log_level: list(trace|debug|info|warn|error)
