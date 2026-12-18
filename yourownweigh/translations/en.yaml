@@ -20,6 +20,25 @@ configuration:
   users:
     name: Users
     description: People to create or update at every start, matched by short name. The app sets name, height, birth date, sex and reference weight, and keeps the user's scales. It never removes users. Sex is male or female, the birth date is YYYY-MM-DD.
+    fields:
+      name:
+        name: Full name
+        description: Display name of the person.
+      short_name:
+        name: Short name
+        description: Up to 3 letters or digits, unique (for example PS). It identifies the user, so the app matches existing users by it.
+      height_cm:
+        name: Height (cm)
+        description: Body height in centimetres.
+      birth_date:
+        name: Date of birth
+        description: Format YYYY-MM-DD. The scale uses it to compute the age.
+      sex:
+        name: Sex
+        description: male or female. The scale uses it for body composition.
+      reference_weight_kg:
+        name: Reference weight (kg)
+        description: Starting weight the scale uses to tell people apart. It is reset to this value at every app start, until the next weigh-in.
   http_scale_listener:
     name: HTTP listener for HTTP-only scales
     description: Serve the scale routes (and nothing else) over plain HTTP. Only for scales without HTTPS firmware; map port 8082/tcp to 80 in the Network section and keep it on your LAN.

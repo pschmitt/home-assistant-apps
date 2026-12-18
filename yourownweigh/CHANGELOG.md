@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- Give the fields of the `users` option readable names and descriptions in the configuration UI.
+
 ## 0.2.2
 
 - Fix the user sync on YourOwnWeigh 0.5.0: the list of existing users is read from the admin page, because the Readings API does not list users in that release.
