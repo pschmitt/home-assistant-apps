@@ -12,6 +12,7 @@ UID_GID=1000
 
 NODE_PID=
 CADDY_PID=
+PROVISION_PID=
 
 log() {
   printf '[yourownweigh] %s\n' "$*" >&2
@@ -28,7 +29,7 @@ opt() {
 stop_all() {
   local pid
 
-  for pid in "$NODE_PID" "$CADDY_PID"
+  for pid in "$NODE_PID" "$CADDY_PID" "$PROVISION_PID"
   do
     if [[ -n "$pid" ]]
     then
@@ -139,14 +140,34 @@ main() {
     node_env+=("YOW_SCALE_PORT=8081" "YOW_SCALE_PROXY_HOST=${host}")
   fi
 
+  # With an admin password configured, use a fresh token per start that only
+  # the provisioning script gets, through the environment. Without one the
+  # server makes its own token and writes it to /data/bootstrap-token.txt. In
+  # both cases the server also prints it to stdout while no admin exists, so
+  # that line is filtered out of the app log below.
+  if [[ -n "$(opt admin_password)" ]]
+  then
+    YOW_BOOTSTRAP_TOKEN="$(node -e '
+      process.stdout.write(require("crypto").randomBytes(32).toString("hex"));
+    ')" || return 1
+    export YOW_BOOTSTRAP_TOKEN
+  fi
+
   trap stop_all TERM INT
 
   log "Starting YourOwnWeigh for https://${host}"
   cd /app || return 1
   setpriv --reuid="$UID_GID" --regid="$UID_GID" --clear-groups \
     env "${node_env[@]}" \
-    node --experimental-strip-types server/ts/local.ts &
+    node --experimental-strip-types server/ts/local.ts \
+    > >(grep --line-buffered -v 'First-run bootstrap token') &
   NODE_PID=$!
+
+  # Create the admin account and the configured users. It is not part of the
+  # wait below: a failure is logged and leaves the server running.
+  setpriv --reuid="$UID_GID" --regid="$UID_GID" --clear-groups \
+    node /provision.mjs &
+  PROVISION_PID=$!
 
   setpriv --reuid="$UID_GID" --regid="$UID_GID" --clear-groups \
     env XDG_DATA_HOME="${CADDY_DIR}/data" XDG_CONFIG_HOME="${CADDY_DIR}/config" \

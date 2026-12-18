@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Add the `admin_password`, `sync_password` and `users` options: the app creates the admin account and the configured users at start, so no browser step is needed.
+- The server's first-run bootstrap token is no longer printed to the app log.
+
 ## 0.1.1
 
 - Add the `chain_certs` option to serve only the first certificates of the chain, so a Let's Encrypt chain fits the scale's 4096 byte limit.

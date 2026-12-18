@@ -18,6 +18,7 @@ LABEL \
 
 COPY --from=caddy /usr/bin/caddy /usr/bin/caddy
 COPY run.sh /run.sh
+COPY provision.mjs /provision.mjs
 
 # The base image drops to the `node` user. run.sh needs root to fix the
 # ownership of /data (Supervisor creates it as root) and to read /ssl, then

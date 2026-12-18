@@ -10,13 +10,38 @@ The upstream image speaks plain HTTP, and the scale firmware only connects to HT
 2. Put a certificate chain and its key for that name into the Home Assistant `/ssl` folder, for example `yow-fullchain.pem` and `yow-privkey.pem`.
    - Use a certificate your browser and the bridge trust. The bridge verifies it.
    - Keep the chain under 4096 bytes. An ECDSA certificate with a short chain fits.
-   - With the Let's Encrypt app, use the DNS challenge (the scale cannot answer an HTTP challenge for you), an ECDSA key, and its `certfile` and `keyfile` options with names other than `fullchain.pem` and `privkey.pem` if other apps use those. Its chain can include a cross-signed root and then exceeds 4096 bytes: set `chain_certs` to `2` (your certificate plus its intermediate).
-3. In the app options set `public_hostname`, `certfile`, `keyfile` and, if needed, `chain_certs`, then start the app.
-4. Read the one-time bootstrap token from the app log, or from `/data/bootstrap-token.txt`. Open `https://<public_hostname>/` and create the admin account with it.
+   - With the Let's Encrypt app, use the DNS challenge (the scale cannot answer an HTTP challenge for you), an ECDSA key, and its `certfile` and `keyfile` options with names other than `fullchain.pem` and `privkey.pem` if other apps use those. Its chain can include a cross-signed root and then exceeds 4096 bytes: set `chain_certs` to `3` (your certificate, its intermediate and the cross-signed root, which a client that lacks the root needs to verify it) or to `2`.
+3. In the app options set `public_hostname`, `certfile`, `keyfile`, `chain_certs` if needed, and `admin_password` (see below), then start the app.
 
 Port `443` of the Home Assistant host must be free. Opening the app by IP address does not work: the server rejects every Host header except `public_hostname`.
 
 After renewing the certificate, restart the app. It copies the files at start.
+
+## Admin account and users
+
+The server has no admin API, so the app drives the same forms as the web UI, over loopback, at every start:
+
+- `admin_password`: when the server has no admin account yet, the app creates it with this password. Without it, create the account yourself in the web UI with the bootstrap token from `/data/bootstrap-token.txt` (the app does not print it to the log).
+- `sync_password` (optional): a separate password for the Sync API and the Readings API (user `reader`). Without it they use `admin_password`. It is only applied when the admin account is created.
+- `users`: people to create. Each has `name`, `short_name` (1 to 3 letters or digits, unique), `height_cm`, `birth_date` (`YYYY-MM-DD`), `sex` (`male` or `female`) and `reference_weight_kg`. A user whose short name already exists is left as it is, so changes you make in the web UI are kept, and removing an entry does not delete the user.
+
+```yaml
+admin_password: <your password>
+users:
+  - name: Jane Doe
+    short_name: JD
+    height_cm: 170
+    birth_date: "1990-01-31"
+    sex: female
+    reference_weight_kg: 65
+```
+
+Things to know:
+
+- App options are stored unencrypted in the Supervisor configuration and in Home Assistant backups. Keep the password in your password manager as the source of truth.
+- Changing `admin_password` later does not change the account's password, because the setup form works only once. The app logs a warning when it cannot sign in. Change the password in the web UI too.
+- The forms are HTML, so a YourOwnWeigh update can break the provisioning. The app logs the failure and keeps serving.
+- Not covered: enrolling a scale and assigning it to users. Both need the scale and the bridge (next section).
 
 ## Scale and bridge
 
