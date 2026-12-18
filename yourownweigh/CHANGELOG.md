@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+
+- The `sync_password` option is now enforced at every start, not only when the admin account is created. The app tests the `reader` login and sets the password through the settings form when it does not match. An empty option switches the Sync and Readings APIs back to the admin password.
+
 ## 0.2.3
 
 - Give the fields of the `users` option readable names and descriptions in the configuration UI.

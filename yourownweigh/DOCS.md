@@ -22,7 +22,7 @@ After renewing the certificate, restart the app. It copies the files at start.
 The server has no admin API, so the app drives the same forms as the web UI, over loopback, at every start:
 
 - `admin_password`: when the server has no admin account yet, the app creates it with this password. Without it, create the account yourself in the web UI with the bootstrap token from `/data/bootstrap-token.txt` (the app does not print it to the log).
-- `sync_password` (optional): a separate password for the Sync API and the Readings API (user `reader`). Without it they use `admin_password`. It is only applied when the admin account is created.
+- `sync_password` (optional): a separate password for the Sync API and the Readings API (user `reader`). Without it they use `admin_password`. The app checks the `reader` login at every start and sets the password through the settings form when it does not match, so the option is enforced. Removing the option switches the APIs back to the admin password.
 - `users`: people to create. Each has `name`, `short_name` (1 to 3 letters or digits, unique), `height_cm`, `birth_date` (`YYYY-MM-DD`), `sex` (`male` or `female`) and `reference_weight_kg`. At every start the app creates a missing user, and sets all of these fields on a user whose short name already exists, so web UI edits of them are overwritten. The user's scales are kept. Removing an entry does not delete the user, and the short name is the key: to change it, edit the user in the web UI and the option.
   - The server updates the reference weight from the latest weigh-in on its own. The option resets it at every app start, until the next weigh-in.
 

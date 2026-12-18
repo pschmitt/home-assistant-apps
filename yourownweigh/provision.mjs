@@ -128,6 +128,37 @@ async function signIn(password) {
   return true;
 }
 
+// Does the Readings API accept the user "reader" with this password? The
+// request names a user that does not exist: the server checks the password
+// first, so 401 means a wrong password and 404 means it was accepted.
+async function readerAccepts(password) {
+  const token = Buffer.from(`reader:${password}`).toString("base64");
+  const r = await request("GET", "/api/users/ZZZ/weights", null, {
+    Authorization: `Basic ${token}`,
+  });
+  return r.status !== 401;
+}
+
+// Make the Sync and Readings API password match the options: a separate
+// password when 'sync_password' is set, the admin password when it is empty.
+// The server keeps only a hash, so the current state is found by trying it.
+async function syncApiPassword(admin, sync) {
+  if (await readerAccepts(sync || admin)) {
+    log("The Sync API password is up to date");
+    return;
+  }
+  const page = await request("GET", "/settings");
+  const form = { _csrf: csrf(page.body), purpose: "sync_password", current_admin: admin };
+  if (sync) Object.assign(form, { separate: "1", new: sync, confirm: sync });
+  const r = await request("POST", "/settings", form);
+  const message = notice(r.location);
+  if (/^Separate Sync API password saved|^Sync API now uses/.test(message)) {
+    log(sync ? "Set the Sync API password" : "The Sync API now uses the admin password");
+  } else {
+    log(`Could not set the Sync API password: ${message || `HTTP ${r.status}`}`);
+  }
+}
+
 // Active users, short name (upper case) to id
 // Read from the admin users page: the Readings API only lists users from a
 // later release than the one the image ships.
@@ -272,6 +303,8 @@ async function main() {
   } else if (!(await signIn(admin))) {
     return;
   }
+
+  await syncApiPassword(admin, sync);
 
   const users = options.users ?? [];
   if (users.length) {

@@ -16,7 +16,7 @@ configuration:
     description: Password of the admin account. The app creates the account with it when the server has none. Later changes here do not change an existing account. It is stored unencrypted in the app options.
   sync_password:
     name: Sync API password (optional)
-    description: Separate password for the Sync and Readings APIs (user "reader"). Empty means the admin password. Only applied when the admin account is created.
+    description: Separate password for the Sync and Readings APIs (user "reader"). Empty means the admin password. Enforced at every start.
   users:
     name: Users
     description: People to create or update at every start, matched by short name. The app sets name, height, birth date, sex and reference weight, and keeps the user's scales. It never removes users. Sex is male or female, the birth date is YYYY-MM-DD.
