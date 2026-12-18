@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Fix the user sync on YourOwnWeigh 0.5.0: the list of existing users is read from the admin page, because the Readings API does not list users in that release.
+
 ## 0.2.1
 
 - The app now also updates existing users at start: name, height, birth date, sex and reference weight are set from the `users` option. The users' scales are kept.

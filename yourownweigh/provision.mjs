@@ -129,15 +129,19 @@ async function signIn(password) {
 }
 
 // Active users, short name (upper case) to id
-async function existingUsers(readerPassword) {
-  const auth = `Basic ${Buffer.from(`reader:${readerPassword}`).toString("base64")}`;
-  const r = await request("GET", "/api/users", null, { Authorization: auth });
+// Read from the admin users page: the Readings API only lists users from a
+// later release than the one the image ships.
+async function existingUsers() {
+  const r = await request("GET", "/users");
   if (r.status !== 200) {
-    throw new Error(`cannot list users (HTTP ${r.status}); check 'sync_password'`);
+    throw new Error(`cannot list users (HTTP ${r.status})`);
   }
-  return new Map(
-    JSON.parse(r.body).users.map((u) => [String(u.short_name).toUpperCase(), u.id]),
-  );
+  const users = new Map();
+  for (const match of r.body.matchAll(/<dialog id="edit-user-(\d+)">/g)) {
+    const profile = currentProfile(r.body, match[1]);
+    if (profile?.short_name) users.set(profile.short_name.toUpperCase(), match[1]);
+  }
+  return users;
 }
 
 const unescapeHtml = (text) =>
@@ -162,6 +166,7 @@ function currentProfile(html, id) {
   const sex = /<select name="sex">.*?<option value="(\d)" selected>/s.exec(block);
   return {
     name: input("name"),
+    short_name: input("short_name"),
     height_cm: Number(input("height_cm")),
     birth_date: input("birth_date"),
     sex: sex ? sex[1] : "0",
@@ -236,8 +241,8 @@ async function updateUser(id, want) {
   }
 }
 
-async function syncUsers(users, readerPassword) {
-  const have = await existingUsers(readerPassword);
+async function syncUsers(users) {
+  const have = await existingUsers();
   for (const user of users) {
     const want = wanted(user);
     const id = have.get(want.short_name);
@@ -270,7 +275,7 @@ async function main() {
 
   const users = options.users ?? [];
   if (users.length) {
-    await syncUsers(users, sync || admin);
+    await syncUsers(users);
   }
 }
 
