@@ -23,7 +23,7 @@ COPY run.sh /run.sh
 # ownership of /data (Supervisor creates it as root) and to read /ssl, then
 # starts Node and Caddy as uid 1000.
 # hadolint ignore=DL3002
-USER root
+USER 0
 
 RUN chmod 0755 /run.sh
 
