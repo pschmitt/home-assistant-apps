@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- The app now also updates existing users at start: name, height, birth date, sex and reference weight are set from the `users` option. The users' scales are kept.
+
 ## 0.2.0
 
 - Add the `admin_password`, `sync_password` and `users` options: the app creates the admin account and the configured users at start, so no browser step is needed.

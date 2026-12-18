@@ -19,7 +19,7 @@ configuration:
     description: Separate password for the Sync and Readings APIs (user "reader"). Empty means the admin password. Only applied when the admin account is created.
   users:
     name: Users
-    description: People to create, if their short name does not exist yet. Existing users are never changed or removed. Sex is male or female, the birth date is YYYY-MM-DD.
+    description: People to create or update at every start, matched by short name. The app sets name, height, birth date, sex and reference weight, and keeps the user's scales. It never removes users. Sex is male or female, the birth date is YYYY-MM-DD.
   http_scale_listener:
     name: HTTP listener for HTTP-only scales
     description: Serve the scale routes (and nothing else) over plain HTTP. Only for scales without HTTPS firmware; map port 8082/tcp to 80 in the Network section and keep it on your LAN.

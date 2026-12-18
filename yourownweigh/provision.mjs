@@ -1,6 +1,6 @@
 // Applies the declarative options of the YourOwnWeigh app to the running
-// server: creates the admin account on first start and adds the configured
-// users. YourOwnWeigh has no admin API, so this drives the same HTML forms the
+// server: creates the admin account on first start and creates or updates the
+// configured users. YourOwnWeigh has no admin API, so this drives the same HTML forms the
 // web UI uses. It talks to the server on loopback only and never prints a
 // password.
 //
@@ -19,9 +19,20 @@ const jar = new Map();
 const log = (message) => console.error(`[yourownweigh] ${message}`);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// URL-encode a form. An array value becomes a repeated field.
+function encode(form) {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(form)) {
+    for (const item of Array.isArray(value) ? value : [value]) {
+      params.append(key, item);
+    }
+  }
+  return params.toString();
+}
+
 function request(method, path, form, extraHeaders = {}) {
   return new Promise((resolve, reject) => {
-    const body = form ? new URLSearchParams(form).toString() : null;
+    const body = form ? encode(form) : null;
     const headers = { Host: HOST, ...extraHeaders };
     if (jar.size) {
       headers.Cookie = [...jar].map(([k, v]) => `${k}=${v}`).join("; ");
@@ -117,42 +128,123 @@ async function signIn(password) {
   return true;
 }
 
-async function existingShortNames(readerPassword) {
+// Active users, short name (upper case) to id
+async function existingUsers(readerPassword) {
   const auth = `Basic ${Buffer.from(`reader:${readerPassword}`).toString("base64")}`;
   const r = await request("GET", "/api/users", null, { Authorization: auth });
   if (r.status !== 200) {
     throw new Error(`cannot list users (HTTP ${r.status}); check 'sync_password'`);
   }
-  return new Set(
-    JSON.parse(r.body).users.map((u) => String(u.short_name).toUpperCase()),
+  return new Map(
+    JSON.parse(r.body).users.map((u) => [String(u.short_name).toUpperCase(), u.id]),
   );
 }
 
-async function addUsers(users, readerPassword) {
-  const have = await existingShortNames(readerPassword);
+const unescapeHtml = (text) =>
+  text
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&");
 
+// What the edit dialog of a user currently holds: the person fields and the
+// scales the user is on. The dialog's first form is the edit form.
+function currentProfile(html, id) {
+  const start = html.indexOf(`<dialog id="edit-user-${id}">`);
+  if (start < 0) return null;
+  const end = html.indexOf("</form>", start);
+  const block = html.slice(start, end);
+  const input = (name) => {
+    const match = new RegExp(`<input name="${name}"[^>]*\\svalue="([^"]*)"`).exec(block);
+    return match ? unescapeHtml(match[1]) : "";
+  };
+  const sex = /<select name="sex">.*?<option value="(\d)" selected>/s.exec(block);
+  return {
+    name: input("name"),
+    height_cm: Number(input("height_cm")),
+    birth_date: input("birth_date"),
+    sex: sex ? sex[1] : "0",
+    reference_weight_kg: Number(input("reference_weight_kg")),
+    scales: [...block.matchAll(/name="scales" value="(\d+)" checked/g)].map((m) => m[1]),
+  };
+}
+
+const wanted = (user) => ({
+  name: String(user.name).trim(),
+  short_name: String(user.short_name).toUpperCase(),
+  height_cm: Number(user.height_cm),
+  birth_date: user.birth_date,
+  sex: user.sex === "female" ? "1" : "0",
+  reference_weight_kg: Number(user.reference_weight_kg),
+});
+
+async function addUser(want) {
+  const page = await request("GET", "/users");
+  const r = await request("POST", "/users", {
+    _csrf: csrf(page.body),
+    name: want.name,
+    short_name: want.short_name,
+    height_cm: String(want.height_cm),
+    birth_date: want.birth_date,
+    sex: want.sex,
+    reference_weight_kg: String(want.reference_weight_kg),
+  });
+  const message = notice(r.location);
+  if (/ added as /.test(message)) {
+    log(`Added user ${want.short_name}`);
+  } else {
+    log(`Could not add user ${want.short_name}: ${message || `HTTP ${r.status}`}`);
+  }
+}
+
+// Make an existing user match the options. The update form replaces the whole
+// profile, so the user's current scales are sent along or they would be dropped.
+async function updateUser(id, want) {
+  const page = await request("GET", "/users");
+  const have = currentProfile(page.body, id);
+  if (!have) {
+    log(`Cannot find the edit form of user ${want.short_name}`);
+    return;
+  }
+  const same =
+    have.name === want.name &&
+    have.height_cm === want.height_cm &&
+    have.birth_date === want.birth_date &&
+    have.sex === want.sex &&
+    have.reference_weight_kg === want.reference_weight_kg;
+  if (same) {
+    log(`User ${want.short_name} is up to date`);
+    return;
+  }
+  const r = await request("POST", `/users/${id}`, {
+    _csrf: csrf(page.body),
+    name: want.name,
+    short_name: want.short_name,
+    height_cm: String(want.height_cm),
+    birth_date: want.birth_date,
+    age_years: "",
+    sex: want.sex,
+    reference_weight_kg: String(want.reference_weight_kg),
+    scales: have.scales,
+  });
+  const message = notice(r.location);
+  if (/^User updated/.test(message)) {
+    log(`Updated user ${want.short_name}`);
+  } else {
+    log(`Could not update user ${want.short_name}: ${message || `HTTP ${r.status}`}`);
+  }
+}
+
+async function syncUsers(users, readerPassword) {
+  const have = await existingUsers(readerPassword);
   for (const user of users) {
-    const short = String(user.short_name).toUpperCase();
-    if (have.has(short)) {
-      log(`User ${short} exists, leaving it as it is`);
-      continue;
-    }
-    const page = await request("GET", "/users");
-    const r = await request("POST", "/users", {
-      _csrf: csrf(page.body),
-      name: user.name,
-      short_name: short,
-      height_cm: String(user.height_cm),
-      birth_date: user.birth_date,
-      sex: user.sex === "female" ? "1" : "0",
-      reference_weight_kg: String(user.reference_weight_kg),
-    });
-    const message = notice(r.location);
-    if (/ added as /.test(message)) {
-      log(`Added user ${short}`);
-      have.add(short);
+    const want = wanted(user);
+    const id = have.get(want.short_name);
+    if (id === undefined) {
+      await addUser(want);
     } else {
-      log(`Could not add user ${short}: ${message || `HTTP ${r.status}`}`);
+      await updateUser(id, want);
     }
   }
 }
@@ -178,7 +270,7 @@ async function main() {
 
   const users = options.users ?? [];
   if (users.length) {
-    await addUsers(users, sync || admin);
+    await syncUsers(users, sync || admin);
   }
 }
 
