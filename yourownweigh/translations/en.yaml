@@ -1,0 +1,16 @@
+configuration:
+  public_hostname:
+    name: Public hostname
+    description: DNS name of this server (for example yow.example.org). The scale and your browser must use it, and the certificate must cover it. Requests with any other Host header are rejected.
+  certfile:
+    name: Certificate file
+    description: Certificate chain (PEM) in the Home Assistant /ssl folder. Keep the chain small, the scale accepts at most 4096 bytes. Restart the app after renewing it.
+  keyfile:
+    name: Private key file
+    description: Private key (PEM) of the certificate, in the Home Assistant /ssl folder.
+  http_scale_listener:
+    name: HTTP listener for HTTP-only scales
+    description: Serve the scale routes (and nothing else) over plain HTTP. Only for scales without HTTPS firmware; map port 8082/tcp to 80 in the Network section and keep it on your LAN.
+network:
+  8443/tcp: HTTPS for the dashboard, the Sync API and the scale
+  8082/tcp: Plain HTTP, scale routes only (optional)

@@ -1,0 +1,32 @@
+name: YourOwnWeigh
+version: 0.1.0
+slug: yourownweigh
+description: Self-hosted server for Withings scales that upload to your own HTTPS endpoint
+url: https://github.com/pschmitt/home-assistant-apps/tree/main/yourownweigh
+image: ghcr.io/pschmitt/{arch}-home-assistant-app-yourownweigh
+arch:
+  - amd64
+  - aarch64
+startup: application
+boot: auto
+init: false
+map:
+  - ssl:ro
+ports:
+  8443/tcp: 443
+  8082/tcp: null
+ports_description:
+  8443/tcp: HTTPS for the dashboard, the Sync API and the scale
+  8082/tcp: Plain HTTP, scale routes only, for HTTP-only scales (enable http_scale_listener)
+
+options:
+  public_hostname: ""
+  certfile: fullchain.pem
+  keyfile: privkey.pem
+  http_scale_listener: false
+
+schema:
+  public_hostname: str
+  certfile: str
+  keyfile: str
+  http_scale_listener: bool

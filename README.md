@@ -66,6 +66,10 @@ Expose your raspicam.
 
 [Tailscale](https://tailscale.com) VPN service. This app was originally published [here](https://github.com/tsujamin/hass-addons/tree/main/tailscale).
 
+## [<img src="yourownweigh/icon.png" alt="" width="32" height="32">](yourownweigh/) YourOwnWeigh
+
+[YourOwnWeigh](https://github.com/TomAnthony/YourOwnWeigh) server for Withings scales, based on the official image with a Caddy TLS terminator in front.
+
 ## [<img src="zabbix-agent/icon.png" alt="" width="32" height="32">](zabbix-agent/) Zabbix Agent
 
 Uses zabbix-agent package from current alpine version.
