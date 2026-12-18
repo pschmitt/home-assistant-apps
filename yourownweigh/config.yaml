@@ -1,5 +1,5 @@
 name: YourOwnWeigh
-version: 0.1.0
+version: 0.1.1
 slug: yourownweigh
 description: Self-hosted server for Withings scales that upload to your own HTTPS endpoint
 url: https://github.com/pschmitt/home-assistant-apps/tree/main/yourownweigh
@@ -23,10 +23,12 @@ options:
   public_hostname: ""
   certfile: fullchain.pem
   keyfile: privkey.pem
+  chain_certs: 0
   http_scale_listener: false
 
 schema:
   public_hostname: str
   certfile: str
   keyfile: str
+  chain_certs: int(0,10)
   http_scale_listener: bool

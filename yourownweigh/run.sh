@@ -37,6 +37,26 @@ stop_all() {
   done
 }
 
+# Copy the first N certificates of a PEM chain (0 = copy everything). Withings
+# scales reject a chain of 4096 bytes or more, and a Let's Encrypt chain with
+# the cross-signed root is larger than that.
+trim_chain() {
+  local src="$1"
+  local dst="$2"
+  local count="$3"
+
+  if [[ "$count" -eq 0 ]]
+  then
+    cat "$src" > "$dst"
+    return
+  fi
+
+  awk -v max="$count" '
+    /-----BEGIN CERTIFICATE-----/ { n++ }
+    n >= 1 && n <= max { print }
+  ' "$src" > "$dst"
+}
+
 write_caddyfile() {
   local host="$1"
   local cert="$2"
@@ -62,11 +82,18 @@ main() {
   local certfile
   local keyfile
   local http_scale
+  local chain_certs
 
   host="$(opt public_hostname)" || return 1
   certfile="$(opt certfile)" || return 1
   keyfile="$(opt keyfile)" || return 1
   http_scale="$(opt http_scale_listener)" || return 1
+  chain_certs="$(opt chain_certs)" || return 1
+
+  if [[ ! "$chain_certs" =~ ^[0-9]+$ ]]
+  then
+    chain_certs=0
+  fi
 
   # The option is a boolean, so only the string "true" enables the listener
   if [[ "$http_scale" != "true" ]]
@@ -95,7 +122,9 @@ main() {
   # Caddy runs unprivileged, so hand it a private copy of the certificate.
   # Restart the app after renewing the certificate.
   install -d -m 0700 -o "$UID_GID" -g "$UID_GID" "$TLS_DIR" "$CADDY_DIR" || return 1
-  install -m 0600 -o "$UID_GID" -g "$UID_GID" "${SSL_DIR}/${certfile}" "${TLS_DIR}/cert.pem" || return 1
+  trim_chain "${SSL_DIR}/${certfile}" "${TLS_DIR}/cert.pem" "$chain_certs" || return 1
+  chown "$UID_GID:$UID_GID" "${TLS_DIR}/cert.pem" || return 1
+  chmod 0600 "${TLS_DIR}/cert.pem" || return 1
   install -m 0600 -o "$UID_GID" -g "$UID_GID" "${SSL_DIR}/${keyfile}" "${TLS_DIR}/key.pem" || return 1
 
   write_caddyfile "$host" "${TLS_DIR}/cert.pem" "${TLS_DIR}/key.pem" "$http_scale" || return 1

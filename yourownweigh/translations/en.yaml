@@ -8,6 +8,9 @@ configuration:
   keyfile:
     name: Private key file
     description: Private key (PEM) of the certificate, in the Home Assistant /ssl folder.
+  chain_certs:
+    name: Certificates to serve from the chain
+    description: Serve only the first N certificates of the certificate file (2 = your certificate plus its intermediate). 0 serves the whole file. The scale rejects a chain of 4096 bytes or more, and a Let's Encrypt chain with the cross-signed root is larger than that, so set 2 for it.
   http_scale_listener:
     name: HTTP listener for HTTP-only scales
     description: Serve the scale routes (and nothing else) over plain HTTP. Only for scales without HTTPS firmware; map port 8082/tcp to 80 in the Network section and keep it on your LAN.

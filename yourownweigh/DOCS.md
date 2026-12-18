@@ -10,7 +10,8 @@ The upstream image speaks plain HTTP, and the scale firmware only connects to HT
 2. Put a certificate chain and its key for that name into the Home Assistant `/ssl` folder, for example `yow-fullchain.pem` and `yow-privkey.pem`.
    - Use a certificate your browser and the bridge trust. The bridge verifies it.
    - Keep the chain under 4096 bytes. An ECDSA certificate with a short chain fits.
-3. In the app options set `public_hostname`, `certfile` and `keyfile`, then start the app.
+   - With the Let's Encrypt app, use the DNS challenge (the scale cannot answer an HTTP challenge for you), an ECDSA key, and its `certfile` and `keyfile` options with names other than `fullchain.pem` and `privkey.pem` if other apps use those. Its chain can include a cross-signed root and then exceeds 4096 bytes: set `chain_certs` to `2` (your certificate plus its intermediate).
+3. In the app options set `public_hostname`, `certfile`, `keyfile` and, if needed, `chain_certs`, then start the app.
 4. Read the one-time bootstrap token from the app log, or from `/data/bootstrap-token.txt`. Open `https://<public_hostname>/` and create the admin account with it.
 
 Port `443` of the Home Assistant host must be free. Opening the app by IP address does not work: the server rejects every Host header except `public_hostname`.
