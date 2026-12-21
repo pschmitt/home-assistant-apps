@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.6
+
+- Update ghcr.io/tomanthony/yourownweigh docker tag to v0.6.1
+
 ## 0.2.5
 
 - Update ghcr.io/tomanthony/yourownweigh docker tag to v0.6.0

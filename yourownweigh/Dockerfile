@@ -6,7 +6,7 @@ FROM docker.io/library/caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d4610
 # The official YourOwnWeigh image: plain HTTP on 8080, data in /data
 FROM ghcr.io/tomanthony/yourownweigh:0.6.1@sha256:579c79e58c65b74698518fe7e98820263500d4b2521fd7c4d4a80b3549f66eef
 
-ARG BUILD_VERSION=0.2.5
+ARG BUILD_VERSION=0.2.6
 ARG BUILD_ARCH
 
 LABEL \
