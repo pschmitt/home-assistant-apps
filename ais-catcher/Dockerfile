@@ -5,7 +5,7 @@ ARG AIS_CATCHER_VERSION=v0.71
 ARG AIS_CATCHER_COMMIT=a3cb3bf8f30b462dff58c9b874dd9d932b45406a
 ARG AIS_CATCHER_SOURCE_SHA256=64874260bb10e8525568f6fa16bfb6281733237f9fa5af0f91e0e52480f4058d
 
-FROM docker.io/library/debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e AS build
+FROM docker.io/library/debian:bookworm-slim@sha256:8fc23199a66929a35c183c2592c022cd5a99f07fd512fc0e1b9cee4b7329fe2c AS build
 
 ARG AIS_CATCHER_COMMIT
 ARG AIS_CATCHER_SOURCE_SHA256
@@ -61,7 +61,7 @@ RUN cmake -S . -B build \
 
 FROM ghcr.io/home-assistant/base-debian:bookworm@sha256:50b61b60c3b2bb5ac553ec531e7bc0414b5cfd68938cb24bf9b1d0eb9b83efbb
 
-ARG BUILD_VERSION=0.1.20
+ARG BUILD_VERSION=0.1.21
 ARG BUILD_ARCH
 
 LABEL \

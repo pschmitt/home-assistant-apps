@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.21
+
+- Update base image digests
+
 ## 0.1.20
 
 - Pin docker/dockerfile docker tag to 572cebb
