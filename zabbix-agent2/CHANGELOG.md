@@ -1,3 +1,9 @@
+# [1.8.6] - 2026-12-23
+
+## Changed
+
+- Update zabbix/zabbix-agent2 docker tag to alpine-8.0.1
+
 # [1.8.5] - 2026-12-04
 
 ## Changed
