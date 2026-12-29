@@ -1,5 +1,5 @@
 name: Browser Daemon
-version: "0.24.1"
+version: "0.25.0"
 slug: browser-daemon
 description: Remote Chromium & Firefox browser node, SOCKS5 egress, and HTTP proxy for a browser-daemon mesh
 url: https://github.com/pschmitt/browser-daemon
