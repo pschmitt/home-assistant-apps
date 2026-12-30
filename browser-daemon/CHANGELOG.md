@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.26.0
+
+- Update dependency browser-daemon to v0.26.0
+
 ## 0.25.0
 
 - Live view: the passkey prompt lists only the accounts the site accepts (with rbw 2.63).
