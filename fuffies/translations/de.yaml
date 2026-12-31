@@ -1,0 +1,57 @@
+configuration:
+  ledger:
+    name: Hauptbuch
+    description: Pfad des Beancount-Hauptbuchs unter /share oder /config. Fuffies liest es nur.
+  inbox:
+    name: Eingangsordner
+    description: Ordner unter /share oder /config für Dateien, die in der App hinzugefügt werden. Leer lassen, um keine Dateien anzunehmen.
+  sensors:
+    name: Kontostand-Sensoren
+    description: Sensoren deiner Bankkonten (FinTS, Enable Banking) und Coin-Wallets, zum Beispiel sensor.girokonto_saldo. Neue Buchungen erscheinen dann von selbst. Mit "= Assets:Bank:Checking" dahinter nennst du das Konto im Hauptbuch.
+  folders:
+    name: Beobachtete Ordner
+    description: Ordner unter /share, /media oder /config, deren Kontoauszüge gelesen werden, sobald sie ankommen. Die Dateien bleiben unverändert.
+  allowed_hosts:
+    name: Erlaubte Hostnamen
+    description: Hostnamen für den direkten Port, zum Beispiel fuffies.example.com. Für die Seitenleiste nicht nötig.
+  oidc:
+    name: OpenID Connect
+    description: Anmeldung für den direkten Port. Für die Seitenleiste nicht nötig.
+    fields:
+      issuer_url:
+        name: Aussteller
+        description: URL des Ausstellers, wie in seinem Discovery-Dokument.
+      client_id:
+        name: Client-ID
+        description: ID des OAuth2-Clients.
+      client_secret:
+        name: Client-Geheimnis
+        description: Geheimnis des vertraulichen Clients.
+  logos:
+    name: Logos
+    description: Zeigt die Logos von Läden und Banken. Ohne Schlüssel verlässt keine Anfrage die App.
+    fields:
+      logo_dev_key:
+        name: Öffentlicher Schlüssel von logo.dev
+        description: Zeigt Logos.
+      logo_dev_secret:
+        name: Geheimer Schlüssel von logo.dev
+        description: Findet Logos über den Namen des Ladens.
+      brandfetch_id:
+        name: Client-ID von Brandfetch
+        description: Zeigt und findet Logos.
+  ai:
+    name: KI für PDF-Auszüge
+    description: Liest Kontoauszüge im PDF-Format und bekommt ihren ganzen Text. Ohne Adresse werden PDF-Dateien abgelehnt.
+    fields:
+      url:
+        name: Adresse
+        description: Server mit OpenAI-kompatibler Schnittstelle, etwa http://192.0.2.10:11434/v1.
+      model:
+        name: Modell
+        description: Name des Modells auf diesem Server.
+      key:
+        name: Schlüssel
+        description: Nur wenn der Server einen verlangt.
+network:
+  5050/tcp: Direkter Zugriff mit OpenID Connect, hinter einem Reverse-Proxy mit TLS

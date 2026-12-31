@@ -1,0 +1,57 @@
+configuration:
+  ledger:
+    name: Ledger
+    description: Path of the Beancount ledger under /share or /config. Fuffies only reads it.
+  inbox:
+    name: Inbox folder
+    description: Folder under /share or /config for files added in the app. Leave empty to take no files.
+  sensors:
+    name: Balance sensors
+    description: Sensors of your bank accounts (FinTS, Enable Banking) and coin wallets, like sensor.checking_balance. New bookings then show up by themselves. Add "= Assets:Bank:Checking" to name the account of the ledger.
+  folders:
+    name: Watched folders
+    description: Folders under /share, /media or /config whose bank statements are read as they arrive. The files are never changed.
+  allowed_hosts:
+    name: Allowed host names
+    description: Host names people use for the direct port, such as fuffies.example.com. Not needed for the sidebar.
+  oidc:
+    name: OpenID Connect
+    description: Sign-in for the direct port. Not needed for the sidebar.
+    fields:
+      issuer_url:
+        name: Issuer
+        description: Issuer URL, as in its discovery document.
+      client_id:
+        name: Client ID
+        description: OAuth2 client id.
+      client_secret:
+        name: Client secret
+        description: Secret of the confidential client.
+  logos:
+    name: Logos
+    description: Shows the logos of shops and banks. Without a key no request leaves the app.
+    fields:
+      logo_dev_key:
+        name: logo.dev publishable key
+        description: Shows logos.
+      logo_dev_secret:
+        name: logo.dev secret key
+        description: Finds logos by the name of the shop.
+      brandfetch_id:
+        name: Brandfetch client ID
+        description: Shows and finds logos.
+  ai:
+    name: AI for PDF statements
+    description: Reads PDF statements and gets their full text. Without an address PDF files are refused.
+    fields:
+      url:
+        name: Address
+        description: Server with an OpenAI-compatible API, such as http://192.0.2.10:11434/v1.
+      model:
+        name: Model
+        description: Name of the model on that server.
+      key:
+        name: Key
+        description: Only if the server needs one.
+network:
+  5050/tcp: Direct access with OpenID Connect, behind a reverse proxy with TLS

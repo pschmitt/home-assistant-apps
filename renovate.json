@@ -82,6 +82,20 @@
       "packageNameTemplate": "pschmitt/browser-daemon",
       "datasourceTemplate": "github-releases",
       "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Fuffies app version (config.yaml) tracked from upstream releases",
+      "managerFilePatterns": [
+        "/^fuffies/config\\.yaml$/"
+      ],
+      "matchStrings": [
+        "version:\\s*\"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "fuffies",
+      "packageNameTemplate": "pschmitt/fuffies",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
     }
   ],
   "packageRules": [

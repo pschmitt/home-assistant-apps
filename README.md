@@ -44,6 +44,13 @@ React to Flic button presses on the Raspberry Pi. See the
 [flicd documentation](flicd/README.md) for installation, configuration, and
 usage instructions.
 
+## [<img src="fuffies/icon.png" alt="" width="32" height="32" style="vertical-align: middle;">](fuffies/) Fuffies
+
+Where your money goes and what you own:
+[Fuffies](https://github.com/pschmitt/fuffies) in the sidebar, on top of a
+Beancount ledger, with new bookings from the bank sensors Home Assistant
+already has.
+
 ## [<img src="keepalived/icon.png" alt="" width="32" height="32">](keepalived/) keepalived
 
 [osixia/docker-keepalived](https://github.com/osixia/docker-keepalived) packaged
