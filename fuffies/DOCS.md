@@ -28,7 +28,7 @@ readable by everybody or by that user.
 | `oidc.client_id` | client id, `fuffies` by default |
 | `oidc.client_secret` | client secret |
 | `logos.*` | keys of logo.dev or Brandfetch, to show the logos of shops and banks |
-| `ai.url` | server with an OpenAI-compatible API that reads PDF statements, such as `http://192.0.2.10:11434/v1`; it gets their full text. Empty: PDF files are refused |
+| `ai.url` | server with an OpenAI-compatible API for PDF statements that Fuffies cannot read by itself, such as scans, for example `http://192.0.2.10:11434/v1`; it gets their full text. Empty: these files are left out |
 | `ai.model`, `ai.key` | name of its model, and its key if it needs one |
 
 `/config` is this app's own configuration folder (`addon_configs/..._fuffies`

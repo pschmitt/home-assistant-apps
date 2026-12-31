@@ -42,7 +42,7 @@ configuration:
         description: Zeigt und findet Logos.
   ai:
     name: KI für PDF-Auszüge
-    description: Liest Kontoauszüge im PDF-Format und bekommt ihren ganzen Text. Ohne Adresse werden PDF-Dateien abgelehnt.
+    description: Hilft bei PDF-Auszügen, die Fuffies nicht selbst lesen kann, etwa Scans, und bekommt ihren ganzen Text. Ohne Adresse bleiben diese Dateien liegen.
     fields:
       url:
         name: Adresse

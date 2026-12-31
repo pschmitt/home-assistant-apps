@@ -42,7 +42,7 @@ configuration:
         description: Shows and finds logos.
   ai:
     name: AI for PDF statements
-    description: Reads PDF statements and gets their full text. Without an address PDF files are refused.
+    description: Helps with PDF statements that Fuffies cannot read by itself, such as scans, and gets their full text. Without an address these files are left out.
     fields:
       url:
         name: Address
