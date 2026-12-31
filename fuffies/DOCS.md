@@ -34,7 +34,7 @@ readable by everybody or by that user.
 `/config` is this app's own configuration folder (`addon_configs/..._fuffies`
 as other apps see it), not the folder of Home Assistant itself.
 
-## Bookings from Home Assistant
+## Transactions from Home Assistant
 
 If Home Assistant already reads your bank accounts, name their balance sensors
 in `sensors`. Fuffies reads them through the Supervisor, so no access token is
@@ -46,7 +46,7 @@ sensors:
   - sensor.savings_balance = Assets:Bank:Savings
 ```
 
-New bookings show up within ten minutes and are replaced by the ledger's own
+New transactions show up within ten minutes and are replaced by the ledger's own
 later. See
 [Sources and files](https://github.com/pschmitt/fuffies/blob/main/docs/sources.md).
 

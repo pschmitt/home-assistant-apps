@@ -7,7 +7,7 @@ configuration:
     description: Folder under /share or /config for files added in the app. Leave empty to take no files.
   sensors:
     name: Balance sensors
-    description: Sensors of your bank accounts (FinTS, Enable Banking) and coin wallets, like sensor.checking_balance. New bookings then show up by themselves. Add "= Assets:Bank:Checking" to name the account of the ledger.
+    description: Sensors of your bank accounts (FinTS, Enable Banking) and coin wallets, like sensor.checking_balance. New transactions then show up by themselves. Add "= Assets:Bank:Checking" to name the account of the ledger.
   folders:
     name: Watched folders
     description: Folders under /share, /media or /config whose bank statements are read as they arrive. The files are never changed.
