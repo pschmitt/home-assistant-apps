@@ -1,3 +1,6 @@
+  # 1.106.8
+  - Update dependency tailscale to v1.106.7
+
   # 1.106.7
   - Update base image digests
 
